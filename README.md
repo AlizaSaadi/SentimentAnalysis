@@ -1,5 +1,7 @@
 # Sentiment Analysis of Product Reviews
 
+[![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logoColor=white&logo=python)](https://www.python.org/)
+
 A rule-based sentiment analysis pipeline that classifies Amazon product reviews (Cell Phones & Accessories category) as **Positive**, **Negative**, or **Neutral**, using word-frequency weighting instead of a trained ML model.
 
 ## How It Works
