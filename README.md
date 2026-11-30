@@ -1,33 +1,66 @@
-This Python script performs sentiment analysis on customer reviews from the Cell_Phones_and_Accessories_5.json dataset. It uses a rule-based approach to classify reviews as Positive, Negative, or Neutral based on word frequencies and weighted phrases. The results are written to a text file, review_sentiments.txt.
+# Sentiment Analysis of Product Reviews
 
-Features
-Data Preprocessing:
+A rule-based sentiment analysis pipeline that classifies Amazon product reviews (Cell Phones & Accessories category) as **Positive**, **Negative**, or **Neutral**, using word-frequency weighting instead of a trained ML model.
 
-Extracts relevant fields (reviewText and rating) from the dataset.
-Cleans reviews by removing punctuation, stopwords, digits, and specific accessory-related terms.
-Thematic Analysis:
+## How It Works
 
-Separates reviews into Positive, Negative, and Neutral categories based on ratings.
-Calculates word frequencies for each sentiment category.
-Weighted Phrases:
+Rather than training a classifier, the script derives sentiment-bearing phrases directly from the labeled ratings in the dataset, then scores new text against that learned vocabulary.
 
-Assigns weights to phrases based on their frequency in positive and negative reviews.
-Neutral phrases are given a weight of 0.
-Rule-Based Sentiment Analysis:
+```mermaid
+flowchart TD
+    A[Raw reviews<br/>Cell_Phones_and_Accessories_5.json] --> B[Extract reviewText + rating]
+    B --> C[Clean text<br/>lowercase, strip punctuation/digits,<br/>remove stopwords & accessory terms]
+    C --> D[Split by rating<br/>rating > 3 → positive · rating < 3 → negative]
+    D --> E[Count word frequencies<br/>per sentiment class]
+    E --> F[Remove words common to both<br/>→ neutral phrases, weight 0]
+    F --> G[Weight remaining phrases<br/>+freq/max → positive · -freq/max → negative]
+    G --> H[Score each review<br/>sum of matched phrase weights]
+    H --> I{Score ≥ 3 → Positive<br/>Score ≤ -3 → Negative<br/>else → Neutral}
+    I --> J[review_sentiments.txt]
+```
 
-Determines the sentiment of individual reviews using weighted phrase analysis.
-Outputs the sentiment and a corresponding score.
-Output:
+## Features
 
-Writes each review's text along with its computed sentiment to a file.
+- **Data preprocessing** — extracts `reviewText` and `rating` from the raw JSON, strips punctuation, digits, stopwords, and accessory-specific noise terms (e.g. "iphone 4s", "usb cable").
+- **Thematic analysis** — buckets reviews into positive/negative groups by star rating and computes per-word frequency counts for each.
+- **Weighted phrase model** — turns frequency counts into a signed weight per phrase (positive weight for phrases skewed toward positive reviews, negative weight for the reverse, zero for phrases common to both).
+- **Rule-based scoring** — sums matched phrase weights for a given review text and buckets the result into Positive / Negative / Neutral using fixed thresholds (±3).
+- **File output** — writes every review alongside its computed sentiment and score to `review_sentiments.txt`.
 
-Key Functions
-Data Cleaning:
+## Tech Stack
 
-Removes irrelevant terms and prepares reviews for analysis.
-Sentiment Classification:
+- Python 3 (standard library only: `json`, `string`, `re`)
 
-Computes sentiment scores based on weighted phrases.
-Result Storage:
+## Installation
 
-Saves processed reviews and their sentiments to a text file for further use.
+```bash
+git clone https://github.com/AlizaSaadi/SentimentAnalysis.git
+cd SentimentAnalysis
+```
+
+No external dependencies — only the standard library is used.
+
+You'll also need:
+1. The dataset: `Cell_Phones_and_Accessories_5.json` (Amazon reviews, 5-core subset) placed in the repo root.
+2. A stopwords file named `NLTK's list of english stopwords` (one word per line) in the repo root — this is read as a plain text file, not via the `nltk` package.
+
+## Usage
+
+```bash
+python sentiment_analysis_code.py
+```
+
+This reads the dataset, builds the weighted phrase model, classifies every review, and writes the results to `review_sentiments.txt` in the format:
+
+```
+Review: <original review text>
+Sentiment: ('Positive' | 'Negative' | 'Neutral', <score>)
+```
+
+## Project Structure
+
+```
+SentimentAnalysis/
+├── sentiment_analysis_code.py   # end-to-end preprocessing + rule-based classifier
+└── README.md
+```
